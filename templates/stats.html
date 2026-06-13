@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .insight {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            background: #667eea;
+            padding: 8px;
+            color: white;
+            text-align: center;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Statistics Dashboard</h1>
+            <p>Complete statistics of your predictions</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/">🏠 Home</a>
+            <a href="/history">📜 History</a>
+            <a href="/stats">📊 Statistics</a>
+        </div>
+        
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalPredictions">-</div>
+                <div class="stat-label">📊 Total Predictions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgSalary">-</div>
+                <div class="stat-label">💰 Average Salary</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="maxSalary">-</div>
+                <div class="stat-label">📈 Highest Salary</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="minSalary">-</div>
+                <div class="stat-label">📉 Lowest Salary</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>💡 Important Insights</h3>
+            <div class="insight" id="insights">
+                Loading insights...
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>📈 Education Level Impact</h3>
+            <div id="educationInsights"></div>
+        </div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update stats
+                    document.getElementById('totalPredictions').textContent = data.stats.total_predictions || 0;
+                    document.getElementById('avgSalary').textContent = '₹' + (data.stats.average_salary || 0).toLocaleString('en-IN');
+                    document.getElementById('maxSalary').textContent = '₹' + (data.stats.max_salary || 0).toLocaleString('en-IN');
+                    document.getElementById('minSalary').textContent = '₹' + (data.stats.min_salary || 0).toLocaleString('en-IN');
+                    
+                    // Insights
+                    const insightsDiv = document.getElementById('insights');
+                    const total = data.stats.total_predictions || 0;
+                    
+                    if (total === 0) {
+                        insightsDiv.innerHTML = '📭 No predictions yet. Make your first prediction!';
+                    } else {
+                        insightsDiv.innerHTML = `
+                            <p>✅ You have made <strong>${total}</strong> prediction(s).</p>
+                            <p>✅ Average Salary: <strong>₹${(data.stats.average_salary || 0).toLocaleString('en-IN')}</strong></p>
+                            <p>✅ Highest Salary: <strong>₹${(data.stats.max_salary || 0).toLocaleString('en-IN')}</strong></p>
+                            <p>✅ Lowest Salary: <strong>₹${(data.stats.min_salary || 0).toLocaleString('en-IN')}</strong></p>
+                            <p>💡 <strong>Tip:</strong> Improving Skills Score and Certifications can increase salary by 20-30%!</p>
+                        `;
+                    }
+                    
+                    // Education impact
+                    if (data.education_stats && data.education_stats.length > 0) {
+                        const eduDiv = document.getElementById('educationInsights');
+                        eduDiv.innerHTML = data.education_stats.map(edu => `
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${(edu.avg_salary / (data.stats.max_salary || 1)) * 100}%">
+                                    ${edu.education_name}: ₹${(edu.avg_salary || 0).toLocaleString('en-IN')}
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        loadStats();
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>

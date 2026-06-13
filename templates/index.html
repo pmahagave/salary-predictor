@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Salary Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 600;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .salary {
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Salary Predictor</h1>
+            <p>"AI Model Predicts Your Salary Based on 8 Key Factors"</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/">🏠 Home</a>
+            <a href="/history">📜 History</a>
+            <a href="/stats">📊 Stats</a>
+        </div>
+        
+        <div class="card">
+            <form id="predictForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label> Experience (years)</label>
+                        <input type="number" id="experience" step="0.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🎓 Education</label>
+                        <select id="education">
+                            <option value="1">10th Pass</option>
+                            <option value="2">12th Pass</option>
+                            <option value="3">Graduate</option>
+                            <option value="4">Post Graduate</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>💪 Skills Score (1-10)</label>
+                        <input type="number" id="skills_score" step="0.5" min="1" max="10" value="7">
+                    </div>
+                    <div class="form-group">
+                        <label>🎯 Interview Score (1-10)</label>
+                        <input type="number" id="interview_score" step="0.5" min="1" max="10" value="7">
+                    </div>
+                    <div class="form-group">
+                        <label>🏢 Previous Companies</label>
+                        <input type="number" id="previous_companies" min="0" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label>📜 Certifications</label>
+                        <input type="number" id="certifications" min="0" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label>🌐 English Level</label>
+                        <select id="english_level">
+                            <option value="1">Basic</option>
+                            <option value="2">Good</option>
+                            <option value="3">Fluent</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>🎂 Age</label>
+                        <input type="number" id="age" min="18" max="65" value="28">
+                    </div>
+                </div>
+                <button type="submit">🔮 Predict Salary</button>
+            </form>
+            
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>🤖 AI Model thinking...</p>
+            </div>
+            
+            <div id="result" class="result">
+                <h3>✨ Your Estimated Salary</h3>
+                <div class="salary" id="salaryAmount">₹0</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').classList.remove('show');
+            
+            const data = {
+                experience: parseFloat(document.getElementById('experience').value),
+                education: parseInt(document.getElementById('education').value),
+                skills_score: parseFloat(document.getElementById('skills_score').value),
+                interview_score: parseFloat(document.getElementById('interview_score').value),
+                previous_companies: parseInt(document.getElementById('previous_companies').value),
+                certifications: parseInt(document.getElementById('certifications').value),
+                english_level: parseInt(document.getElementById('english_level').value),
+                age: parseInt(document.getElementById('age').value)
+            };
+            
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                document.getElementById('salaryAmount').textContent = result.formatted_salary;
+                document.getElementById('result').classList.add('show');
+            }
+            
+            document.getElementById('loading').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

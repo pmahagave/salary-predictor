@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Salary Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            padding: 5px 15px;
+            border-radius: 5px;
+            color: white !important;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 10px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .predict-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .predict-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .salary {
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            margin: 10px 0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Salary Predictor Dashboard</h1>
+            <p id="userName"></p>
+        </div>
+        
+        <div class="nav">
+            <a href="/dashboard">🏠 Dashboard</a>
+            <a href="/history">📜 History</a>
+            <a href="/stats">📊 Statistics</a>
+            <a href="#" onclick="logout()" class="logout-btn">🚪 Logout</a>
+        </div>
+        
+        <div class="card">
+            <h2>📝 नवीन Prediction करा</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>📅 Experience (years)</label>
+                    <input type="number" id="experience" step="0.5" value="5">
+                </div>
+                <div class="form-group">
+                    <label>🎓 Education</label>
+                    <select id="education">
+                        <option value="1">10th Pass</option>
+                        <option value="2">12th Pass</option>
+                        <option value="3" selected>Graduate</option>
+                        <option value="4">Post Graduate</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>💪 Skills Score (1-10)</label>
+                    <input type="number" id="skills_score" step="0.5" min="1" max="10" value="7">
+                </div>
+                <div class="form-group">
+                    <label>🎯 Interview Score (1-10)</label>
+                    <input type="number" id="interview_score" step="0.5" min="1" max="10" value="7">
+                </div>
+                <div class="form-group">
+                    <label>🏢 Previous Companies</label>
+                    <input type="number" id="previous_companies" min="0" value="2">
+                </div>
+                <div class="form-group">
+                    <label>📜 Certifications</label>
+                    <input type="number" id="certifications" min="0" value="2">
+                </div>
+                <div class="form-group">
+                    <label>🌐 English Level</label>
+                    <select id="english_level">
+                        <option value="1">Basic</option>
+                        <option value="2" selected>Good</option>
+                        <option value="3">Fluent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>🎂 Age</label>
+                    <input type="number" id="age" min="18" max="65" value="28">
+                </div>
+            </div>
+            
+            <button onclick="predictSalary()" class="predict-btn">🔮 Predict Salary</button>
+            
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>🤖 AI Model विचार करत आहे...</p>
+            </div>
+            
+            <div id="result" class="result">
+                <h3>✨ तुमची Estimated Salary</h3>
+                <div class="salary" id="salaryAmount">₹0</div>
+                <div class="button-group">
+                    <button onclick="downloadPDF()" class="btn-secondary">📄 Download PDF</button>
+                    <button onclick="sendEmail()" class="btn-secondary">📧 Send Email (Demo)</button>
+                </div>
+            </div>
+            
+            <div id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        let lastPrediction = null;
+        
+        function showMessage(msg, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = `<div class="message ${type}-message">${msg}</div>`;
+            setTimeout(() => {
+                msgDiv.innerHTML = '';
+            }, 3000);
+        }
+        
+        async function predictSalary() {
+            console.log("Predict button clicked!");
+            
+            const data = {
+                experience: parseFloat(document.getElementById('experience').value),
+                education: parseInt(document.getElementById('education').value),
+                skills_score: parseFloat(document.getElementById('skills_score').value),
+                interview_score: parseFloat(document.getElementById('interview_score').value),
+                previous_companies: parseInt(document.getElementById('previous_companies').value),
+                certifications: parseInt(document.getElementById('certifications').value),
+                english_level: parseInt(document.getElementById('english_level').value),
+                age: parseInt(document.getElementById('age').value)
+            };
+            
+            console.log("Sending data:", data);
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').classList.remove('show');
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                console.log("Response:", result);
+                
+                if (result.success) {
+                    lastPrediction = data;
+                    lastPrediction.predicted_salary = result.predicted_salary;
+                    document.getElementById('salaryAmount').innerHTML = result.formatted_salary;
+                    document.getElementById('result').classList.add('show');
+                    showMessage('✅ Prediction successful!', 'success');
+                } else {
+                    showMessage('❌ Error: ' + (result.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                showMessage('❌ Network error: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        async function downloadPDF() {
+            if (!lastPrediction) {
+                showMessage('Please make a prediction first!', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/download-pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(lastPrediction)
+                });
+                
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'salary_report.pdf';
+                a.click();
+                window.URL.revokeObjectURL(url);
+                showMessage('✅ PDF downloaded!', 'success');
+            } catch (error) {
+                showMessage('❌ PDF download failed', 'error');
+            }
+        }
+        
+        async function sendEmail() {
+            if (!lastPrediction) {
+                showMessage('Please make a prediction first!', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/send-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(lastPrediction)
+                });
+                
+                const result = await response.json();
+                showMessage(result.message, 'success');
+            } catch (error) {
+                showMessage('❌ Email failed', 'error');
+            }
+        }
+        
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+        
+        // Check authentication
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/check-auth');
+                const data = await response.json();
+                console.log("Auth check:", data);
+                
+                if (!data.authenticated) {
+                    window.location.href = '/login';
+                } else {
+                    document.getElementById('userName').innerHTML = `Welcome, ${data.username}! 👋`;
+                }
+            } catch (error) {
+                console.error("Auth error:", error);
+                window.location.href = '/login';
+            }
+        }
+        
+        checkAuth();
+        console.log("Dashboard loaded!");
+    </script>
+</body>
+</html>
